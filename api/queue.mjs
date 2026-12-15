@@ -10,7 +10,18 @@ export default {
   async fetch(request) {
     if(request.method!=='POST') return reply({error:'POST required'},405);
     const token=process.env.SCHOQUEUE_VOLUNTEER_TOKEN, key=process.env.SCHOQUEUE_API_KEY, url=process.env.SCHOQUEUE_SCRIPT_URL;
-    if (!token||token.length<32||!key||key.length<32||!url) return reply({error:'Queue integration is not configured yet.'},503);
+    // Report only variable names and problem types, never their values.
+    const issues = [
+      [ 'SCHOQUEUE_VOLUNTEER_TOKEN', token, 32 ],
+      [ 'SCHOQUEUE_API_KEY', key, 32 ],
+      [ 'SCHOQUEUE_SCRIPT_URL', url, 1 ]
+    ].flatMap(([name,value,min]) => {
+      if (!value || !value.trim()) return [name+' is missing'];
+      if (value.trim().length<min) return [name+' is too short (minimum '+min+' characters)'];
+      if (value!==value.trim()) return [name+' has leading or trailing whitespace'];
+      return [];
+    });
+    if (issues.length) return reply({error:'Queue configuration: '+issues.join('; ')+'. Check Vercel Production environment variables and redeploy.'},503);
     try {
       const body=await request.json();
       if(!same(body.token,token)) return reply({error:'Invalid volunteer link.'},401);
