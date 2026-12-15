@@ -132,6 +132,7 @@ dialog::backdrop{background:#00121baf}dialog h2{font-size:23px}dialog p{font-siz
 <div id="dashboard" hidden>
 <label class="session-select">Registration session<select id="session"><option value="">Current AM / PM session</option></select></label>
 <div id="session-label" class="eyebrow" style="margin-bottom:12px"></div>
+<p id="connection-warning" class="locked" role="status" hidden></p>
 <div aria-live="polite" aria-atomic="true" class="serving"><div class="eyebrow">Now serving</div><div id="now" class="now-number">—</div></div>
 <div aria-live="polite" class="next"><span class="eyebrow">Up next · Main Room</span><strong id="next">—</strong></div>
 <div class="waiting-section"><div class="wait-head"><h3>Main Room</h3><span id="main-count" class="count">0 waiting</span></div><ol id="main-list" class="queue-list"></ol><p id="main-empty" class="empty">No scholars waiting in the main room.</p></div>
@@ -147,7 +148,7 @@ dialog::backdrop{background:#00121baf}dialog h2{font-size:23px}dialog p{font-siz
 const $ = id => document.getElementById(id);
 const token = new URLSearchParams(location.hash.slice(1)).get('volunteer') || '';
 const demo = new URLSearchParams(location.search).get('demo') === '1';
-let requestId=0, active=false, loading=false;
+let requestId=0, active=false, loading=false, lastSessionRequest=null, lastSyncTime=null;
 const label = p => p ? p.number+' — '+p.name : '—';
 function display(data){
   const serving=Array.isArray(data.serving)?data.serving:[], main=Array.isArray(data.main)?data.main:[], br=Array.isArray(data.breakout)?data.breakout:[];
@@ -165,25 +166,44 @@ function display(data){
   const options=[new Option('Current AM / PM session',''),...(data.sessions||[]).map(s=>new Option(s.label,s.id))];
   select.replaceChildren(...options);select.value=options.some(o=>o.value===previous)?previous:'';
   $('session-label').textContent=data.session||'No matching current session. Select your session above.';
-  $('locked').hidden=true;$('dashboard').hidden=false;$('status').className='status';
+  $('locked').hidden=true;$('dashboard').hidden=false;$('connection-warning').hidden=true;$('status').className='status';
   $('status-text').textContent=demo?'Demo':'Connected';
-  $('sync').textContent=demo?'Fictional sample data':'Synced '+new Date(data.updatedAt).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:'Asia/Manila'});
+  lastSyncTime=demo?'Fictional sample data':'Synced '+new Date(data.updatedAt).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:'Asia/Manila'});
+  $('sync').textContent=lastSyncTime;
+}
+function clearQueueEntries(){
+  $('now').textContent='—';$('next').textContent='—';$('main-list').replaceChildren();$('br-list').replaceChildren();
+  for(const prefix of ['main','br']){$(prefix+'-count').textContent='—';$(prefix+'-empty').hidden=true;}
 }
 function hideQueue(message){
-  $('now').textContent='—';$('next').textContent='—';$('main-list').replaceChildren();$('br-list').replaceChildren();
+  clearQueueEntries();lastSyncTime=null;lastSessionRequest=null;active=false;
   $('dashboard').hidden=true;$('locked').hidden=false;$('locked').textContent=message;$('status').className='status closed';$('status-text').textContent='Private';
+}
+function showTransientError(message, requested){
+  if(!active){hideQueue(message+' Retrying automatically…');return;}
+  const sameSession=requested===lastSessionRequest;
+  if(!sameSession) {clearQueueEntries();$('session-label').textContent='Selected session could not load.';}
+  $('connection-warning').hidden=false;
+  $('connection-warning').textContent=message+(sameSession?' Showing last known queue — not live.':' Waiting for the selected session.')+' Retrying automatically…';
+  $('status').className='status break';$('status-text').textContent='Reconnecting';
+  $('sync').textContent=sameSession?(lastSyncTime||'Last known data'):'Not synchronized';
 }
 async function refresh(){
   if(demo){display({sessions:[{id:'1',label:'DEMO - AM'}],session:'DEMO - AM',serving:[{number:'003',name:'Juan Dela Cruz'}],main:[{number:'004',name:'Maria Santos'},{number:'006',name:'Alex Garcia'}],breakout:[{number:'005',name:'Gabby Cruz'}]});return;}
   if(!token){hideQueue('Open the private volunteer link to view the live queue.');return;}
   if(loading)return;
-  loading=true;const id=++requestId;
+  loading=true;const id=++requestId, requested=$('session').value;
   try{
-    const result=await fetch('/api/queue',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,session:$('session').value}),cache:'no-store'});
-    const data=await result.json();
-    if(!result.ok)throw new Error(data.error||'Queue unavailable.');
-    if(id===requestId){active=true;display(data);}
-  }catch(err){if(id===requestId){active=false;hideQueue(err.message+' Retrying automatically…');}}
+    const result=await fetch('/api/queue',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,session:requested}),cache:'no-store'});
+    let data;
+    try{data=await result.json();}catch{throw new Error('The server returned an unexpected response.');}
+    if(!result.ok){
+      const message=data.error||'Queue unavailable.';
+      if(result.status===401||result.status===403||result.status===503){hideQueue(message+' Retrying automatically…');return;}
+      throw new Error(message);
+    }
+    if(id===requestId && $('session').value===requested){active=true;lastSessionRequest=requested;display(data);}
+  }catch(err){if(id===requestId)showTransientError(err.message||'Connection interrupted.',requested);}
   finally{loading=false;}
 }
 $('refresh').addEventListener('click',refresh);$('session').addEventListener('change',refresh);

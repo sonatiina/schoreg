@@ -4,3 +4,6 @@ Screenshot*.png
 Screenshot*.jpg
 .env
 .env.*
+
+# Local credentials; never deploy.
+keys.txt

@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/queue.mjs": {
+      "maxDuration": 40
+    }
+  }
+}

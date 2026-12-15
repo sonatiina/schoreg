@@ -6,3 +6,6 @@ Screenshot*.jpg
 .env
 .env.*
 .vercel
+
+# Local credentials; never publish.
+keys.txt

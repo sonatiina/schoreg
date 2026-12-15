@@ -28,11 +28,16 @@ export default {
       const session=typeof body.session==='string'&&/^\d{1,8}$/.test(body.session)?body.session:'';
       const endpoint=new URL(url);
       if(endpoint.protocol!=='https:'||endpoint.hostname!=='script.google.com'||!endpoint.pathname.endsWith('/exec')) return reply({error:'Invalid Google deployment configuration.'},503);
-      const upstream=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,session}),redirect:'follow',cache:'no-store',signal:AbortSignal.timeout(15000)});
+      const upstream=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,session}),redirect:'follow',cache:'no-store',signal:AbortSignal.timeout(25000)});
       if(!upstream.ok) return reply({error:'Google Sheets is unavailable.'},502);
-      const data=await upstream.json();
+      let data;
+      try { data=await upstream.json(); }
+      catch { return reply({error:'Google Apps Script returned a non-JSON response. Check its deployment access.'},502); }
       if(!data.ok) return reply({error:'Google Sheet connection failed. Check the Apps Script settings.'},502);
       return reply({sessions:data.sessions,session:data.session,serving:data.serving,main:data.main,breakout:data.breakout,updatedAt:data.updatedAt});
-    } catch { return reply({error:'Unable to connect to the queue.'},502); }
+    } catch (err) {
+      if (err?.name==='TimeoutError'||err?.name==='AbortError') return reply({error:'Google Sheets timed out while refreshing. Will retry.'},504);
+      return reply({error:'Could not reach Google Apps Script. Will retry.'},502);
+    }
   }
 };
