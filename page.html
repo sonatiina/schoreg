@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c4057">
+<title>OAA Virtual Office · SchoQueue</title>
+<style>
+:root{--teal:#0c4057;--deep:#082f40;--gold:#ffcc48;--cream:#f1f6f2;--muted:#b9d0d9;--ink:#113d50;--line:rgba(255,255,255,.19)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--teal);color:white;font-family:"Poppins","Aptos",Arial,sans-serif;line-height:1.48;min-height:100vh;position:relative;overflow-x:hidden}
+body:before,body:after{content:"";position:fixed;border:38px solid #a4c4c9;opacity:.3;border-radius:50%;width:420px;height:420px;pointer-events:none;z-index:-1}
+body:before{top:-345px;right:-88px}body:after{bottom:-390px;left:-235px}
+a{color:inherit;text-underline-offset:3px}a:hover{color:var(--gold)}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.shell{max-width:1500px;margin:auto;padding:40px clamp(20px,4vw,64px) 22px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.brand-mark{width:35px;height:35px;display:grid;place-items:center;border:1.5px solid var(--gold);border-radius:10px;color:var(--gold);font-size:21px;font-weight:800;letter-spacing:0}
+.header-label{color:var(--muted);font-size:12px;text-align:right}
+.layout{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(330px,1fr);gap:clamp(24px,3.5vw,54px);align-items:start}
+h1{font-size:clamp(29px,3.35vw,53px);font-weight:800;line-height:1.12;letter-spacing:-.04em;margin:0 0 10px}
+.schedule{font-size:15px;color:var(--cream);margin:0 0 25px}
+.intro{font-size:16px;margin:0 0 16px}
+.instructions{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:25px}
+.instruction{border:2px solid var(--gold);padding:16px 15px 17px;position:relative;min-width:0}
+.step{display:inline-grid;place-items:center;background:var(--cream);color:var(--teal);font-weight:800;width:23px;height:28px;margin-bottom:9px}
+.instruction p{margin:0 0 11px;font-size:14px;line-height:1.35}
+.rename{text-align:center;font-size:clamp(15px,1.45vw,22px);font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+.example{display:table;color:#bf2728;background:var(--cream);padding:4px 7px;font-weight:700;text-align:center;margin:10px auto;font-size:12px}
+.concerns{font-size:10px!important;text-align:center;margin-bottom:0!important;overflow-wrap:anywhere}
+.checklist{list-style:none;padding:0;margin:0;display:grid;gap:10px;font-size:13px;line-height:1.35}
+.checklist li{display:flex;gap:8px}.check{color:#b6f0b1;background:#2b8055;border-radius:50%;width:19px;height:19px;flex:0 0 19px;text-align:center;font-weight:800}
+.resources{display:grid;grid-template-columns:.8fr 1.35fr;gap:24px}
+h2{font-size:16px;margin:0 0 12px;letter-spacing:-.01em}
+.hub{background:var(--gold);color:var(--deep);padding:12px 13px;border-radius:7px;display:block;font-weight:800;text-decoration:none;overflow-wrap:anywhere;font-size:14px}
+.hub:hover{background:#ffe18b;color:var(--deep)}
+.resource-note{font-size:13px;line-height:1.55;margin:11px 0;color:var(--muted)}
+.contacts{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr;gap:9px}
+.contacts li{display:flex;gap:9px;font-size:12px;line-height:1.3;min-width:0}
+.contacts li div{min-width:0;overflow-wrap:anywhere}
+.mail{color:var(--gold);font-size:17px;line-height:1.1}
+.contact-label{font-weight:600;display:block}
+.contacts a{color:#dbe8ed}.contacts a:hover{color:var(--gold)}
+.queue{border:1px solid var(--line);background:rgba(5,36,50,.58);border-radius:18px;padding:clamp(17px,2.4vw,30px);box-shadow:0 18px 60px #052b393e}
+.queue-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.queue h2{font-size:24px;margin:2px 0 0;line-height:1.1}
+.status{display:flex;gap:7px;align-items:center;border:1px solid var(--line);padding:7px 9px;border-radius:30px;font-size:11px;white-space:nowrap;color:var(--cream)}
+.dot{width:8px;height:8px;border-radius:50%;background:#83dfa7}.status.break .dot{background:var(--gold)}.status.closed .dot{background:#bdc7cd}
+.serving{background:var(--gold);color:var(--deep);border-radius:12px;padding:22px 15px;text-align:center;margin-bottom:12px}
+.serving .eyebrow{color:#5b4b18}
+.now-number{font-size:clamp(36px,5vw,68px);font-weight:800;line-height:1.08;margin:10px 0 3px;overflow-wrap:anywhere;white-space:pre-wrap;letter-spacing:-.04em}
+.next{display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(255,255,255,.08);border-radius:10px;padding:15px 17px;margin-bottom:25px}
+.next strong{font-size:23px;line-height:1.15;overflow-wrap:anywhere;text-align:right;min-width:0;white-space:pre-wrap}
+.wait-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.wait-head h3{font-size:15px;margin:0}.count{color:var(--muted);font-size:12px}
+.queue-list{margin:0;padding:0;list-style:none;display:grid;gap:7px}.queue-list li{display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:7px;border:1px solid var(--line);min-width:0}.queue-list li strong{font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.position{width:22px;text-align:center;color:var(--muted);font-size:11px;flex-shrink:0}
+.empty{color:var(--muted);font-size:13px;padding:20px 10px;text-align:center;border:1px dashed var(--line);border-radius:8px}
+.queue-footer{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.sync{font-size:11px;color:var(--muted)}.small-btn{color:white;background:transparent;border:1px solid var(--line);border-radius:7px;padding:8px 11px;font-size:12px;font-weight:600}.small-btn:hover{background:#ffffff14}
+.tip{font-size:12px;color:var(--muted);margin:14px 0 0;line-height:1.45}
+footer{margin-top:36px;padding:16px 0 0;display:flex;justify-content:space-between;color:var(--muted);font-size:11px;border-top:1px solid var(--line);gap:12px}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--deep);color:white;max-width:min(480px,calc(100vw - 28px));width:100%;max-height:90vh;overflow:auto;padding:24px;box-shadow:0 12px 60px #0007}
+dialog::backdrop{background:#00121baf}dialog h2{font-size:23px}dialog p{font-size:13px;color:var(--muted);margin:0 0 16px}
+.field{display:grid;gap:5px;margin-bottom:13px;font-size:13px;font-weight:600}.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:7px;padding:10px;background:#123f52;color:white}.field textarea{min-height:115px;resize:vertical}.field small{font-weight:400;color:var(--muted)}
+.actions{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap}.primary{background:var(--gold);color:var(--deep);border:0;border-radius:7px;padding:10px 14px;font-weight:800}.primary:hover{background:#ffe18b}.primary:disabled{opacity:.6;cursor:wait}.error{font-size:12px;color:#ffc2c2;min-height:18px;margin:5px 0 12px}
+@media(max-width:1000px){.layout{grid-template-columns:1fr;gap:30px}.queue{max-width:none}.instructions{grid-template-columns:1fr 1fr}.resources{grid-template-columns:1fr 1.4fr}.contacts{grid-template-columns:1fr 1fr}}
+@media(max-width:570px){.shell{padding:22px 16px 18px}header{margin-bottom:22px}.header-label{display:none}.instructions,.resources,.contacts{grid-template-columns:1fr}.layout{gap:24px}.queue{padding:18px}.queue-heading{margin-bottom:16px}footer{flex-direction:column;gap:4px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+<div class="brand"><span class="brand-mark" aria-hidden="true">S</span> SchoQueue <span style="color:var(--gold)">/</span> OAA Virtual Office</div>
+<div class="header-label">SCHOLAR ASSISTANCE · ATENEO DE MANILA</div>
+</header>
+<main class="layout">
+<section aria-labelledby="welcome">
+<h1 id="welcome">Welcome to the OAA Virtual Office!</h1>
+<p class="schedule">July 29 – August 4, 2026 | 8 AM – 12 NN; 1 PM – 5 PM</p>
+<p class="intro">Hi, scholars! Kindly wait to be addressed. In the meantime, please:</p>
+<div class="instructions">
+<div class="instruction">
+<span class="step">1</span>
+<p>Wait for your queue number, then rename yourself to the following:</p>
+<div class="rename">[YEAR LEVEL] – [Nickname Surname] – [CONCERN]</div>
+<div class="example">Ex. 4 – Gabby Scholar – TAF</div>
+<p class="concerns">CONCERN: ADDLREQUEST, GRADUATION, DORMGRANT, OVERLOAD, TAF, SCHOUPDATEFORM, GRADEREQS [INC, APPEAL, ASTERISK, NE]</p>
+</div>
+<div class="instruction">
+<span class="step">2</span>
+<p>If your grant is not reflecting, double-check if you have accomplished the following:</p>
+<ul class="checklist">
+<li><span class="check" aria-hidden="true">✓</span>Submitted your Contact Information Form?</li>
+<li><span class="check" aria-hidden="true">✓</span>Completed your required service hours?</li>
+<li><span class="check" aria-hidden="true">✓</span>Settled other concerns (NGF, loans, etc.)</li>
+</ul>
+</div>
+</div>
+<div class="resources">
+<section aria-labelledby="links">
+<h2 id="links">Relevant Links</h2>
+<a class="hub" target="_blank" rel="noopener noreferrer" href="https://go.ateneo.edu/OAAScholarsHub">↗ OAA Scholars Hub<br>go.ateneo.edu/OAAScholarsHub</a>
+<p class="resource-note">SEM 1 Contact Information Form<br>TAF Submission Form</p>
+</section>
+<section aria-labelledby="contacts">
+<h2 id="contacts">Contact References</h2>
+<ul class="contacts">
+<li><span class="mail" aria-hidden="true">✉</span><div><span class="contact-label">Central Accounting Office (CAO)</span><a href="mailto:stud.accts.cao@ateneo.edu">stud.accts.cao@ateneo.edu</a></div></li>
+<li><span class="mail" aria-hidden="true">✉</span><div><span class="contact-label">For OAA Requests</span><a href="mailto:scholarships@ateneo.edu">scholarships@ateneo.edu</a></div></li>
+<li><span class="mail" aria-hidden="true">✉</span><div><span class="contact-label">For DOST Concerns</span><a href="mailto:dost.scholarships@ateneo.edu">dost.scholarships@ateneo.edu</a></div></li>
+<li><span class="mail" aria-hidden="true">✉</span><div><span class="contact-label">Registration Com (RegCom)</span><a target="_blank" rel="noopener noreferrer" href="https://fb.com/RegComHelpdesk">fb.com/RegComHelpdesk</a></div></li>
+<li><span class="mail" aria-hidden="true">✉</span><div><span class="contact-label">Scholars’ Sectoral Board</span><a target="_blank" rel="noopener noreferrer" href="https://fb.com/ADMUScholarsHelpDesk">fb.com/ADMUScholarsHelpDesk</a></div></li>
+<li><span class="mail" aria-hidden="true">✉</span><div><span class="contact-label">Ate Tin (1st Year Scholars)</span><a href="mailto:cescalona@ateneo.edu">cescalona@ateneo.edu</a></div></li>
+<li><span class="mail" aria-hidden="true">✉</span><div><span class="contact-label">Ate Michelle (2nd Year Scholars)</span><a href="mailto:mestanislao@ateneo.edu" id="michelle">mestanislao@ateneo.edu</a></div></li>
+<li><span class="mail" aria-hidden="true">✉</span><div><span class="contact-label">Kuya LA (3rd Year Scholars)</span><a href="mailto:libarrientos@ateneo.edu">libarrientos@ateneo.edu</a></div></li>
+<li><span class="mail" aria-hidden="true">✉</span><div><span class="contact-label">Ate Raine (4th and 5th Year Scholars)</span><a href="mailto:rcinco@ateneo.edu">rcinco@ateneo.edu</a></div></li>
+</ul>
+</section>
+</div>
+</section>
+<section class="queue" aria-labelledby="queue-title">
+<div class="queue-heading">
+<div><div class="eyebrow">Virtual office</div><h2 id="queue-title">Live Queue</h2></div>
+<div id="status" class="status closed"><span class="dot"></span><span id="status-text">Closed</span></div>
+</div>
+<div aria-live="polite" aria-atomic="true" class="serving"><div class="eyebrow">Now serving</div><div id="now" class="now-number">—</div></div>
+<div aria-live="polite" class="next"><span class="eyebrow">Up next</span><strong id="next">—</strong></div>
+<div class="wait-head"><h3>Waiting queue</h3><span id="count" class="count">0 waiting</span></div>
+<ol id="waiting" class="queue-list"></ol>
+<p id="empty" class="empty">No queue numbers waiting.</p>
+<div class="queue-footer"><span id="sync" class="sync" role="status">Loading queue…</span><button class="small-btn" id="edit" type="button">✎ Edit queue</button></div>
+<p class="tip">Please wait for your queue number to be called before entering the consultation. For your privacy, use queue numbers only.</p>
+</section>
+</main>
+<footer><span>Office of Admission and Aid · Virtual Office</span><span>SchoQueue · Scholars’ Sectoral Board</span></footer>
+</div>
+<dialog id="editor" aria-labelledby="editor-title">
+<form id="form">
+<h2 id="editor-title">Edit the live queue</h2><p>Type queue numbers directly. Put one number on each line of the waiting list.</p>
+<label class="field">Office status<select id="field-status"><option value="open">Open</option><option value="break">On break</option><option value="closed">Closed</option></select></label>
+<label class="field">Now serving<input id="field-now" maxlength="80" placeholder="e.g. A-001" autocomplete="off"></label>
+<label class="field">Up next<input id="field-next" maxlength="80" placeholder="e.g. A-002" autocomplete="off"></label>
+<label class="field">Waiting queue<textarea id="field-wait" maxlength="6000" placeholder="A-003&#10;A-004&#10;A-005"></textarea><small>One queue number per line. Do not enter names or concerns.</small></label>
+<label class="field" id="pin-field" hidden>Staff passcode<input id="field-pin" type="password" autocomplete="off" placeholder="Enter the staff passcode"></label>
+<p class="error" id="editor-error" role="alert"></p>
+<div class="actions"><button class="small-btn" id="cancel" type="button">Cancel</button><button class="primary" id="save" type="submit">Update queue</button></div>
+</form>
+</dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const isShared = typeof google !== 'undefined' && google.script && google.script.run;
+const STORAGE = 'schoqueue-queue-v1';
+const defaults = {status:'closed',now:'',next:'',waiting:[],updatedAt:''};
+let state = {...defaults}, saving = false, loaded = false, stale = false, pollVersion = 0;
+const statuses = {open:'Office open',break:'On break',closed:'Office closed'};
+function normalize(value){
+  const s = value && typeof value === 'object' ? value : {};
+  return {status:Object.hasOwn(statuses,s.status)?s.status:'closed',now:String(s.now||'').slice(0,80),next:String(s.next||'').slice(0,80),waiting:Array.isArray(s.waiting)?s.waiting.map(v=>String(v).trim().slice(0,80)).filter(Boolean).slice(0,100):[],updatedAt:typeof s.updatedAt === 'string'?s.updatedAt:''};
+}
+function render(){
+  $('status').className='status '+state.status;
+  $('status-text').textContent=statuses[state.status];
+  $('now').textContent=state.now||'—';
+  $('next').textContent=state.next||'—';
+  $('count').textContent=state.waiting.length+' waiting';
+  $('empty').hidden=state.waiting.length!==0;
+  const rows=state.waiting.map((number,i)=>{
+    const li=document.createElement('li'),pos=document.createElement('span'),label=document.createElement('strong');
+    pos.className='position';pos.textContent=String(i+1).padStart(2,'0');label.textContent=number;li.append(pos,label);return li;
+  });
+  $('waiting').replaceChildren(...rows);
+  const timestamp=state.updatedAt?new Date(state.updatedAt):null;
+  const time=timestamp&&!isNaN(timestamp.valueOf())?' · '+timestamp.toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'}):'';
+  $('sync').textContent=isShared?(stale?'Connection lost · last known queue':loaded?'Live via Google Sheets'+time:'Connecting to Google Sheets…'):'Local preview · this browser only'+time;
+}
+function readLocal(){try{return normalize(JSON.parse(localStorage.getItem(STORAGE)||'null'));}catch{return {...defaults};}}
+function refresh(){
+  if(saving)return;
+  if(!isShared){state=readLocal();render();return;}
+  const request=++pollVersion;
+  google.script.run.withSuccessHandler(data=>{
+    if(request!==pollVersion)return;
+    state=normalize(data);stale=false;loaded=true;render();
+  }).withFailureHandler(()=>{if(request!==pollVersion)return;stale=true;render();}).getQueue();
+}
+function openEditor(){
+  if(isShared&&!loaded){$('sync').textContent='Please wait for the queue to connect.';refresh();return;}
+  $('field-status').value=state.status;$('field-now').value=state.now;$('field-next').value=state.next;$('field-wait').value=state.waiting.join('\n');
+  $('field-pin').value='';$('pin-field').hidden=!isShared;$('field-pin').required=!!isShared;$('editor-error').textContent='';
+  $('editor').showModal();
+}
+function complete(data){state=normalize(data);saving=false;loaded=true;stale=false;$('save').disabled=false;$('editor').close();render();}
+$('edit').addEventListener('click',openEditor);
+$('cancel').addEventListener('click',()=>{if(!saving)$('editor').close();});
+$('editor').addEventListener('cancel',e=>{if(saving)e.preventDefault();});
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();if(saving)return;
+  const waiting=$('field-wait').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  if(waiting.length>100||waiting.some(s=>s.length>80)){$('editor-error').textContent='Use at most 100 lines, with 80 characters per line.';return;}
+  const data={status:$('field-status').value,now:$('field-now').value.trim(),next:$('field-next').value.trim(),waiting,updatedAt:new Date().toISOString()};
+  saving=true;$('save').disabled=true;$('editor-error').textContent='';
+  if(isShared){
+    pollVersion++;
+    google.script.run.withSuccessHandler(complete).withFailureHandler(err=>{saving=false;$('save').disabled=false;$('editor-error').textContent=err.message||'Update failed. Please try again.';}).saveQueue(data,$('field-pin').value);
+  }else{
+    try{localStorage.setItem(STORAGE,JSON.stringify(data));complete(data);}catch{$('editor-error').textContent='Browser storage is unavailable. Could not save.';saving=false;$('save').disabled=false;}
+  }
+});
+window.addEventListener('storage',e=>{if(!isShared&&e.key===STORAGE)refresh();});
+$('pin-field').hidden=!isShared;
+refresh();if(isShared)setInterval(refresh,5000);
+</script>
+</body>
+</html>
