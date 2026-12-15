@@ -5,11 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0c4057">
-<title>OAA Virtual Office · SchoQueue</title>
+<title>OAA Virtual Office</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--teal:#0c4057;--deep:#082f40;--gold:#ffcc48;--cream:#f1f6f2;--muted:#b9d0d9;--ink:#113d50;--line:rgba(255,255,255,.19)}
+@font-face{font-family:Garet;src:local("Garet Heavy"),local("Garet-Heavy"),url("fonts/Garet-Heavy.woff2") format("woff2"),url("fonts/Garet-Heavy.woff") format("woff"),url("fonts/Garet-Heavy.ttf") format("truetype");font-weight:700 900;font-display:swap}
+:root{--heading-font:Garet,Montserrat,"Public Sans",Arial,sans-serif;--body-font:"Public Sans","Aptos",Arial,sans-serif;--teal:#0c4057;--deep:#082f40;--gold:#ffcc48;--cream:#f1f6f2;--muted:#b9d0d9;--ink:#113d50;--line:rgba(255,255,255,.19)}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--teal);color:white;font-family:"Poppins","Aptos",Arial,sans-serif;line-height:1.48;min-height:100vh;position:relative;overflow-x:hidden}
+body{margin:0;background:var(--teal);color:white;font-family:var(--body-font);line-height:1.48;min-height:100vh;position:relative;overflow-x:hidden}
 body:before,body:after{content:"";position:fixed;border:38px solid #a4c4c9;opacity:.3;border-radius:50%;width:420px;height:420px;pointer-events:none;z-index:-1}
 body:before{top:-345px;right:-88px}body:after{bottom:-390px;left:-235px}
 a{color:inherit;text-underline-offset:3px}a:hover{color:var(--gold)}
@@ -73,29 +77,43 @@ dialog::backdrop{background:#00121baf}dialog h2{font-size:23px}dialog p{font-siz
 
 .session-select{display:grid;gap:5px;margin:0 0 16px;font-size:12px;color:var(--muted)}.session-select select{width:100%;background:#123f52;color:white;border:1px solid var(--line);border-radius:7px;padding:9px}
 .now-number{font-size:clamp(21px,3vw,38px);letter-spacing:-.02em}.next strong{font-size:18px}.waiting-section{margin-top:16px}.queue-list li strong{font-size:14px}.person-number{display:inline-block;min-width:30px;color:var(--gold)}.locked{text-align:center;padding:20px 14px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:14px}.status .dot{background:#83dfa7}.status.closed .dot{background:#bdc7cd}
+
+/* OAA presentation layout */
+.brand,h1,h2,h3,.now-number,.next strong{font-family:var(--heading-font);font-weight:800}
+.brand{letter-spacing:.09em}
+.intro{margin-bottom:10px}
+.raise-hand{display:flex;align-items:center;gap:10px;padding:11px 0;margin:0 0 15px;color:var(--gold);font-size:16px;line-height:1.4}
+.raise-hand span{flex:0 0 auto;font-size:21px}
+.instructions{grid-template-columns:minmax(0,1fr);margin-bottom:22px}
+.instruction{padding:15px 17px}
+.instruction p{font-size:15px;font-weight:600}
+.checklist{font-size:14px}
+.resources{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 24px}
+.resources>section:first-child{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}
+.resources>section:first-child h2,.resources>section:first-child .resource-note{grid-column:1/-1;margin:0}
+.resources>section:first-child h2{margin-bottom:4px}
+.resources .hub,.form-link{display:flex;align-items:center;justify-content:center;text-align:center;padding:11px 9px;font-size:13px;border-radius:7px;font-weight:700;text-decoration:none;min-width:0;overflow-wrap:anywhere}
+.resources .hub{display:block}
+.form-link{border:1px solid var(--gold);color:var(--cream)}
+.form-link:hover{background:var(--gold);color:var(--deep)}
+.resources .contacts{grid-template-columns:minmax(0,1fr)}
+@media(max-width:570px){.resources{grid-template-columns:1fr}.resources>section:first-child{grid-template-columns:1fr}.raise-hand{font-size:14px}}
 </style>
 </head>
 <body>
 <div class="shell">
 <header>
-<div class="brand"><span class="brand-mark" aria-hidden="true">S</span> SchoQueue <span style="color:var(--gold)">/</span> OAA Virtual Office</div>
+<div class="brand">OAA Virtual Office</div>
 <div class="header-label">SCHOLAR ASSISTANCE · ATENEO DE MANILA</div>
 </header>
 <main class="layout">
 <section aria-labelledby="welcome">
 <h1 id="welcome">Welcome to the OAA Virtual Office!</h1>
 <p class="schedule">July 29 – August 4, 2026 | 8 AM – 12 NN; 1 PM – 5 PM</p>
-<p class="intro">Hi, scholars! Kindly wait to be addressed. In the meantime, please:</p>
+<p class="intro">Hi, scholars! Kindly wait to be addressed.</p>
+<p class="raise-hand"><span aria-hidden="true">✋</span><strong>Please raise your hand once you enter the meeting room to be added to the queue.</strong></p>
 <div class="instructions">
 <div class="instruction">
-<span class="step">1</span>
-<p>Wait for your queue number, then rename yourself to the following:</p>
-<div class="rename">[YEAR LEVEL] – [Nickname Surname] – [CONCERN]</div>
-<div class="example">Ex. 4 – Gabby Scholar – TAF</div>
-<p class="concerns">CONCERN: ADDLREQUEST, GRADUATION, DORMGRANT, OVERLOAD, TAF, SCHOUPDATEFORM, GRADEREQS [INC, APPEAL, ASTERISK, NE]</p>
-</div>
-<div class="instruction">
-<span class="step">2</span>
 <p>If your grant is not reflecting, double-check if you have accomplished the following:</p>
 <ul class="checklist">
 <li><span class="check" aria-hidden="true">✓</span>Submitted your Contact Information Form?</li>
@@ -108,7 +126,9 @@ dialog::backdrop{background:#00121baf}dialog h2{font-size:23px}dialog p{font-siz
 <section aria-labelledby="links">
 <h2 id="links">Relevant Links</h2>
 <a class="hub" target="_blank" rel="noopener noreferrer" href="https://go.ateneo.edu/OAAScholarsHub">↗ OAA Scholars Hub<br>go.ateneo.edu/OAAScholarsHub</a>
-<p class="resource-note">SEM 1 Contact Information Form<br>TAF Submission Form</p>
+<a class="form-link" target="_blank" rel="noopener noreferrer" href="https://forms.gle/Zcroz6ENCVtpkDFb6">↗ Contact Info</a>
+<a class="form-link" target="_blank" rel="noopener noreferrer" href="https://docs.google.com/forms/d/e/1FAIpQLSeY0Aezn6J9mNg1fCYaIIlyuTSFRKY795alv-bMnmnmjhsotA/viewform">↗ No Grade Form</a>
+<p class="resource-note">TAF Submission Form</p>
 </section>
 <section aria-labelledby="contacts">
 <h2 id="contacts">Contact References</h2>
@@ -118,6 +138,11 @@ dialog::backdrop{background:#00121baf}dialog h2{font-size:23px}dialog p{font-siz
 <li><span class="mail" aria-hidden="true">✉</span><div><span class="contact-label">For DOST Concerns</span><a href="mailto:dost.scholarships@ateneo.edu">dost.scholarships@ateneo.edu</a></div></li>
 <li><span class="mail" aria-hidden="true">✉</span><div><span class="contact-label">Registration Com (RegCom)</span><a target="_blank" rel="noopener noreferrer" href="https://fb.com/RegComHelpdesk">fb.com/RegComHelpdesk</a></div></li>
 <li><span class="mail" aria-hidden="true">✉</span><div><span class="contact-label">Scholars’ Sectoral Board</span><a target="_blank" rel="noopener noreferrer" href="https://fb.com/ADMUScholarsHelpDesk">fb.com/ADMUScholarsHelpDesk</a></div></li>
+</ul>
+</section>
+<section aria-labelledby="officers">
+<h2 id="officers">Scholarship Officers</h2>
+<ul class="contacts">
 <li><span class="mail" aria-hidden="true">✉</span><div><span class="contact-label">Ate Tin (1st Year Scholars)</span><a href="mailto:cescalona@ateneo.edu">cescalona@ateneo.edu</a></div></li>
 <li><span class="mail" aria-hidden="true">✉</span><div><span class="contact-label">Ate Michelle (2nd Year Scholars)</span><a href="mailto:mestanislao@ateneo.edu" id="michelle">mestanislao@ateneo.edu</a></div></li>
 <li><span class="mail" aria-hidden="true">✉</span><div><span class="contact-label">Kuya LA (3rd Year Scholars)</span><a href="mailto:libarrientos@ateneo.edu">libarrientos@ateneo.edu</a></div></li>
@@ -127,8 +152,8 @@ dialog::backdrop{background:#00121baf}dialog h2{font-size:23px}dialog p{font-siz
 </div>
 </section>
 <section class="queue" aria-labelledby="queue-title">
-<div class="queue-heading"><div><div class="eyebrow">Volunteer dashboard</div><h2 id="queue-title">Live Queue</h2></div><div id="status" class="status closed"><span class="dot"></span><span id="status-text">Private</span></div></div>
-<div id="locked" class="locked" role="status">Open the private volunteer link to view the live queue.</div>
+<div class="queue-heading"><div><div class="eyebrow">Virtual Office</div><h2 id="queue-title">Live Queue</h2></div><div id="status" class="status closed"><span class="dot"></span><span id="status-text">Private</span></div></div>
+<div id="locked" class="locked" role="status">The live queue is not available from this link.</div>
 <div id="dashboard" hidden>
 <label class="session-select">Registration session<select id="session"><option value="">Current AM / PM session</option></select></label>
 <div id="session-label" class="eyebrow" style="margin-bottom:12px"></div>
@@ -138,10 +163,10 @@ dialog::backdrop{background:#00121baf}dialog h2{font-size:23px}dialog p{font-siz
 <div class="waiting-section"><div class="wait-head"><h3>Main Room</h3><span id="main-count" class="count">0 waiting</span></div><ol id="main-list" class="queue-list"></ol><p id="main-empty" class="empty">No scholars waiting in the main room.</p></div>
 <div class="waiting-section"><div class="wait-head"><h3>Breakout Room</h3><span id="br-count" class="count">0 waiting</span></div><ol id="br-list" class="queue-list"></ol><p id="br-empty" class="empty">No scholars waiting in breakout rooms.</p></div>
 <div class="queue-footer"><span id="sync" class="sync" role="status">Connecting…</span><button class="small-btn" id="refresh" type="button">↻ Refresh</button></div>
-<p class="tip">Volunteer use only. Update the Addressed? dropdown in the Log Sheet; this dashboard refreshes automatically. Do not share or screen-share scholar names outside the volunteer team.</p>
+<p class="tip">Please wait for your name and queue number to be called. The queue updates automatically.</p>
 </div></section>
 </main>
-<footer><span>Office of Admission and Aid · Virtual Office</span><span>SchoQueue · Scholars’ Sectoral Board</span></footer>
+<footer><span>Office of Admission and Aid · Virtual Office</span></footer>
 </div>
 <script>
 'use strict';
@@ -190,7 +215,7 @@ function showTransientError(message, requested){
 }
 async function refresh(){
   if(demo){display({sessions:[{id:'1',label:'DEMO - AM'}],session:'DEMO - AM',serving:[{number:'003',name:'Juan Dela Cruz'}],main:[{number:'004',name:'Maria Santos'},{number:'006',name:'Alex Garcia'}],breakout:[{number:'005',name:'Gabby Cruz'}]});return;}
-  if(!token){hideQueue('Open the private volunteer link to view the live queue.');return;}
+  if(!token){hideQueue('The live queue is not available from this link.');return;}
   if(loading)return;
   loading=true;const id=++requestId, requested=$('session').value;
   try{
