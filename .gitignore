@@ -1,0 +1,8 @@
+# Local reference screenshots may contain private scholar information.
+ChatGPT Image*.webp
+Screenshot*.webp
+Screenshot*.png
+Screenshot*.jpg
+.env
+.env.*
+.vercel

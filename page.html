@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0c4057">
 <title>OAA Virtual Office · SchoQueue</title>
 <style>
@@ -69,6 +70,9 @@ dialog::backdrop{background:#00121baf}dialog h2{font-size:23px}dialog p{font-siz
 .actions{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap}.primary{background:var(--gold);color:var(--deep);border:0;border-radius:7px;padding:10px 14px;font-weight:800}.primary:hover{background:#ffe18b}.primary:disabled{opacity:.6;cursor:wait}.error{font-size:12px;color:#ffc2c2;min-height:18px;margin:5px 0 12px}
 @media(max-width:1000px){.layout{grid-template-columns:1fr;gap:30px}.queue{max-width:none}.instructions{grid-template-columns:1fr 1fr}.resources{grid-template-columns:1fr 1.4fr}.contacts{grid-template-columns:1fr 1fr}}
 @media(max-width:570px){.shell{padding:22px 16px 18px}header{margin-bottom:22px}.header-label{display:none}.instructions,.resources,.contacts{grid-template-columns:1fr}.layout{gap:24px}.queue{padding:18px}.queue-heading{margin-bottom:16px}footer{flex-direction:column;gap:4px}}
+
+.session-select{display:grid;gap:5px;margin:0 0 16px;font-size:12px;color:var(--muted)}.session-select select{width:100%;background:#123f52;color:white;border:1px solid var(--line);border-radius:7px;padding:9px}
+.now-number{font-size:clamp(21px,3vw,38px);letter-spacing:-.02em}.next strong{font-size:18px}.waiting-section{margin-top:16px}.queue-list li strong{font-size:14px}.person-number{display:inline-block;min-width:30px;color:var(--gold)}.locked{text-align:center;padding:20px 14px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:14px}.status .dot{background:#83dfa7}.status.closed .dot{background:#bdc7cd}
 </style>
 </head>
 <body>
@@ -123,97 +127,66 @@ dialog::backdrop{background:#00121baf}dialog h2{font-size:23px}dialog p{font-siz
 </div>
 </section>
 <section class="queue" aria-labelledby="queue-title">
-<div class="queue-heading">
-<div><div class="eyebrow">Virtual office</div><h2 id="queue-title">Live Queue</h2></div>
-<div id="status" class="status closed"><span class="dot"></span><span id="status-text">Closed</span></div>
-</div>
+<div class="queue-heading"><div><div class="eyebrow">Volunteer dashboard</div><h2 id="queue-title">Live Queue</h2></div><div id="status" class="status closed"><span class="dot"></span><span id="status-text">Private</span></div></div>
+<div id="locked" class="locked" role="status">Open the private volunteer link to view the live queue.</div>
+<div id="dashboard" hidden>
+<label class="session-select">Registration session<select id="session"><option value="">Current AM / PM session</option></select></label>
+<div id="session-label" class="eyebrow" style="margin-bottom:12px"></div>
 <div aria-live="polite" aria-atomic="true" class="serving"><div class="eyebrow">Now serving</div><div id="now" class="now-number">—</div></div>
-<div aria-live="polite" class="next"><span class="eyebrow">Up next</span><strong id="next">—</strong></div>
-<div class="wait-head"><h3>Waiting queue</h3><span id="count" class="count">0 waiting</span></div>
-<ol id="waiting" class="queue-list"></ol>
-<p id="empty" class="empty">No queue numbers waiting.</p>
-<div class="queue-footer"><span id="sync" class="sync" role="status">Loading queue…</span><button class="small-btn" id="edit" type="button">✎ Edit queue</button></div>
-<p class="tip">Please wait for your queue number to be called before entering the consultation. For your privacy, use queue numbers only.</p>
-</section>
+<div aria-live="polite" class="next"><span class="eyebrow">Up next · Main Room</span><strong id="next">—</strong></div>
+<div class="waiting-section"><div class="wait-head"><h3>Main Room</h3><span id="main-count" class="count">0 waiting</span></div><ol id="main-list" class="queue-list"></ol><p id="main-empty" class="empty">No scholars waiting in the main room.</p></div>
+<div class="waiting-section"><div class="wait-head"><h3>Breakout Room</h3><span id="br-count" class="count">0 waiting</span></div><ol id="br-list" class="queue-list"></ol><p id="br-empty" class="empty">No scholars waiting in breakout rooms.</p></div>
+<div class="queue-footer"><span id="sync" class="sync" role="status">Connecting…</span><button class="small-btn" id="refresh" type="button">↻ Refresh</button></div>
+<p class="tip">Volunteer use only. Update the Addressed? dropdown in the Log Sheet; this dashboard refreshes automatically. Do not share or screen-share scholar names outside the volunteer team.</p>
+</div></section>
 </main>
 <footer><span>Office of Admission and Aid · Virtual Office</span><span>SchoQueue · Scholars’ Sectoral Board</span></footer>
 </div>
-<dialog id="editor" aria-labelledby="editor-title">
-<form id="form">
-<h2 id="editor-title">Edit the live queue</h2><p>Type queue numbers directly. Put one number on each line of the waiting list.</p>
-<label class="field">Office status<select id="field-status"><option value="open">Open</option><option value="break">On break</option><option value="closed">Closed</option></select></label>
-<label class="field">Now serving<input id="field-now" maxlength="80" placeholder="e.g. A-001" autocomplete="off"></label>
-<label class="field">Up next<input id="field-next" maxlength="80" placeholder="e.g. A-002" autocomplete="off"></label>
-<label class="field">Waiting queue<textarea id="field-wait" maxlength="6000" placeholder="A-003&#10;A-004&#10;A-005"></textarea><small>One queue number per line. Do not enter names or concerns.</small></label>
-<label class="field" id="pin-field" hidden>Staff passcode<input id="field-pin" type="password" autocomplete="off" placeholder="Enter the staff passcode"></label>
-<p class="error" id="editor-error" role="alert"></p>
-<div class="actions"><button class="small-btn" id="cancel" type="button">Cancel</button><button class="primary" id="save" type="submit">Update queue</button></div>
-</form>
-</dialog>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-const isShared = typeof google !== 'undefined' && google.script && google.script.run;
-const STORAGE = 'schoqueue-queue-v1';
-const defaults = {status:'closed',now:'',next:'',waiting:[],updatedAt:''};
-let state = {...defaults}, saving = false, loaded = false, stale = false, pollVersion = 0;
-const statuses = {open:'Office open',break:'On break',closed:'Office closed'};
-function normalize(value){
-  const s = value && typeof value === 'object' ? value : {};
-  return {status:Object.hasOwn(statuses,s.status)?s.status:'closed',now:String(s.now||'').slice(0,80),next:String(s.next||'').slice(0,80),waiting:Array.isArray(s.waiting)?s.waiting.map(v=>String(v).trim().slice(0,80)).filter(Boolean).slice(0,100):[],updatedAt:typeof s.updatedAt === 'string'?s.updatedAt:''};
-}
-function render(){
-  $('status').className='status '+state.status;
-  $('status-text').textContent=statuses[state.status];
-  $('now').textContent=state.now||'—';
-  $('next').textContent=state.next||'—';
-  $('count').textContent=state.waiting.length+' waiting';
-  $('empty').hidden=state.waiting.length!==0;
-  const rows=state.waiting.map((number,i)=>{
-    const li=document.createElement('li'),pos=document.createElement('span'),label=document.createElement('strong');
-    pos.className='position';pos.textContent=String(i+1).padStart(2,'0');label.textContent=number;li.append(pos,label);return li;
-  });
-  $('waiting').replaceChildren(...rows);
-  const timestamp=state.updatedAt?new Date(state.updatedAt):null;
-  const time=timestamp&&!isNaN(timestamp.valueOf())?' · '+timestamp.toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'}):'';
-  $('sync').textContent=isShared?(stale?'Connection lost · last known queue':loaded?'Live via Google Sheets'+time:'Connecting to Google Sheets…'):'Local preview · this browser only'+time;
-}
-function readLocal(){try{return normalize(JSON.parse(localStorage.getItem(STORAGE)||'null'));}catch{return {...defaults};}}
-function refresh(){
-  if(saving)return;
-  if(!isShared){state=readLocal();render();return;}
-  const request=++pollVersion;
-  google.script.run.withSuccessHandler(data=>{
-    if(request!==pollVersion)return;
-    state=normalize(data);stale=false;loaded=true;render();
-  }).withFailureHandler(()=>{if(request!==pollVersion)return;stale=true;render();}).getQueue();
-}
-function openEditor(){
-  if(isShared&&!loaded){$('sync').textContent='Please wait for the queue to connect.';refresh();return;}
-  $('field-status').value=state.status;$('field-now').value=state.now;$('field-next').value=state.next;$('field-wait').value=state.waiting.join('\n');
-  $('field-pin').value='';$('pin-field').hidden=!isShared;$('field-pin').required=!!isShared;$('editor-error').textContent='';
-  $('editor').showModal();
-}
-function complete(data){state=normalize(data);saving=false;loaded=true;stale=false;$('save').disabled=false;$('editor').close();render();}
-$('edit').addEventListener('click',openEditor);
-$('cancel').addEventListener('click',()=>{if(!saving)$('editor').close();});
-$('editor').addEventListener('cancel',e=>{if(saving)e.preventDefault();});
-$('form').addEventListener('submit',e=>{
-  e.preventDefault();if(saving)return;
-  const waiting=$('field-wait').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
-  if(waiting.length>100||waiting.some(s=>s.length>80)){$('editor-error').textContent='Use at most 100 lines, with 80 characters per line.';return;}
-  const data={status:$('field-status').value,now:$('field-now').value.trim(),next:$('field-next').value.trim(),waiting,updatedAt:new Date().toISOString()};
-  saving=true;$('save').disabled=true;$('editor-error').textContent='';
-  if(isShared){
-    pollVersion++;
-    google.script.run.withSuccessHandler(complete).withFailureHandler(err=>{saving=false;$('save').disabled=false;$('editor-error').textContent=err.message||'Update failed. Please try again.';}).saveQueue(data,$('field-pin').value);
-  }else{
-    try{localStorage.setItem(STORAGE,JSON.stringify(data));complete(data);}catch{$('editor-error').textContent='Browser storage is unavailable. Could not save.';saving=false;$('save').disabled=false;}
+const token = new URLSearchParams(location.hash.slice(1)).get('volunteer') || '';
+const demo = new URLSearchParams(location.search).get('demo') === '1';
+let requestId=0, active=false, loading=false;
+const label = p => p ? p.number+' — '+p.name : '—';
+function display(data){
+  const serving=Array.isArray(data.serving)?data.serving:[], main=Array.isArray(data.main)?data.main:[], br=Array.isArray(data.breakout)?data.breakout:[];
+  $('now').textContent=serving.length?serving.map(label).join('\n'):'—';
+  $('next').textContent=label(main[0]);
+  for(const [prefix,list] of [['main',main],['br',br]]){
+    $(''+prefix+'-count').textContent=list.length+' waiting';
+    $(''+prefix+'-empty').hidden=!!list.length;
+    $(''+prefix+'-list').replaceChildren(...list.map(person=>{
+      const li=document.createElement('li'), number=document.createElement('span'), name=document.createElement('strong');
+      number.className='person-number';number.textContent=person.number;name.textContent=person.name;li.append(number,name);return li;
+    }));
   }
-});
-window.addEventListener('storage',e=>{if(!isShared&&e.key===STORAGE)refresh();});
-$('pin-field').hidden=!isShared;
-refresh();if(isShared)setInterval(refresh,5000);
+  const select=$('session'), previous=select.value;
+  const options=[new Option('Current AM / PM session',''),...(data.sessions||[]).map(s=>new Option(s.label,s.id))];
+  select.replaceChildren(...options);select.value=options.some(o=>o.value===previous)?previous:'';
+  $('session-label').textContent=data.session||'No matching current session. Select your session above.';
+  $('locked').hidden=true;$('dashboard').hidden=false;$('status').className='status';
+  $('status-text').textContent=demo?'Demo':'Connected';
+  $('sync').textContent=demo?'Fictional sample data':'Synced '+new Date(data.updatedAt).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:'Asia/Manila'});
+}
+function hideQueue(message){
+  $('now').textContent='—';$('next').textContent='—';$('main-list').replaceChildren();$('br-list').replaceChildren();
+  $('dashboard').hidden=true;$('locked').hidden=false;$('locked').textContent=message;$('status').className='status closed';$('status-text').textContent='Private';
+}
+async function refresh(){
+  if(demo){display({sessions:[{id:'1',label:'DEMO - AM'}],session:'DEMO - AM',serving:[{number:'003',name:'Juan Dela Cruz'}],main:[{number:'004',name:'Maria Santos'},{number:'006',name:'Alex Garcia'}],breakout:[{number:'005',name:'Gabby Cruz'}]});return;}
+  if(!token){hideQueue('Open the private volunteer link to view the live queue.');return;}
+  if(loading)return;
+  loading=true;const id=++requestId;
+  try{
+    const result=await fetch('/api/queue',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,session:$('session').value}),cache:'no-store'});
+    const data=await result.json();
+    if(!result.ok)throw new Error(data.error||'Queue unavailable.');
+    if(id===requestId){active=true;display(data);}
+  }catch(err){if(id===requestId){active=false;hideQueue(err.message+' Retrying automatically…');}}
+  finally{loading=false;}
+}
+$('refresh').addEventListener('click',refresh);$('session').addEventListener('change',refresh);
+refresh();if(token&&!demo)setInterval(refresh,10000);
 </script>
-</body>
-</html>
+</body></html>
