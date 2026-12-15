@@ -24,8 +24,12 @@ export default {
     if (issues.length) return reply({error:'Queue configuration: '+issues.join('; ')+'. Check Vercel Production environment variables and redeploy.'},503);
     try {
       const body=await request.json();
-      if(!same(body.token,token)) return reply({error:'Invalid volunteer link.'},401);
-      const session=typeof body.session==='string'&&/^\d{1,8}$/.test(body.session)?body.session:'';
+      // Public requests always get aggregates for the current session only.
+      // Even a caller who supplies a historical session or token cannot obtain
+      // names from the public response branch.
+      const publicView=body?.public===true;
+      if(!publicView&&!same(body?.token,token)) return reply({error:'Invalid volunteer link.'},401);
+      const session=!publicView&&typeof body.session==='string'&&/^\d{1,8}$/.test(body.session)?body.session:'';
       const endpoint=new URL(url);
       if(endpoint.protocol!=='https:'||endpoint.hostname!=='script.google.com'||!endpoint.pathname.endsWith('/exec')) return reply({error:'Invalid Google deployment configuration.'},503);
       const upstream=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,session}),redirect:'follow',cache:'no-store',signal:AbortSignal.timeout(25000)});
@@ -34,6 +38,13 @@ export default {
       try { data=await upstream.json(); }
       catch { return reply({error:'Google Apps Script returned a non-JSON response. Check its deployment access.'},502); }
       if(!data.ok) return reply({error:'Google Sheet connection failed. Check the Apps Script settings.'},502);
+      if(publicView) {
+        const main=Array.isArray(data.main)?data.main.length:0;
+        const breakout=Array.isArray(data.breakout)?data.breakout.length:0;
+        // Deliberately return only aggregate counts — no rows, names, queue
+        // numbers or historical sessions are sent to public browsers.
+        return reply({waiting:main+breakout,mainWaiting:main,breakoutWaiting:breakout,sessionActive:!!data.session,updatedAt:data.updatedAt});
+      }
       return reply({sessions:data.sessions,session:data.session,serving:data.serving,main:data.main,breakout:data.breakout,updatedAt:data.updatedAt});
     } catch (err) {
       if (err?.name==='TimeoutError'||err?.name==='AbortError') return reply({error:'Google Sheets timed out while refreshing. Will retry.'},504);

@@ -98,6 +98,7 @@ dialog::backdrop{background:#00121baf}dialog h2{font-size:23px}dialog p{font-siz
 .form-link:hover{background:var(--gold);color:var(--deep)}
 .resources .contacts{grid-template-columns:minmax(0,1fr)}
 @media(max-width:570px){.resources{grid-template-columns:1fr}.resources>section:first-child{grid-template-columns:1fr}.raise-hand{font-size:14px}}
+.public-total{padding:30px 18px;margin-bottom:14px}.public-number{font-family:var(--heading-font);font-size:clamp(58px,10vw,100px);font-weight:800;line-height:1;margin:13px 0;letter-spacing:-.045em;font-variant-numeric:tabular-nums}.public-subtitle{font-size:14px;font-weight:600}.public-breakdown{display:grid;grid-template-columns:1fr 1fr;gap:10px}.public-breakdown>div{display:flex;flex-direction:column;gap:4px;background:rgba(255,255,255,.07);padding:15px;border:1px solid var(--line);border-radius:10px}.public-breakdown span{font-size:13px;color:var(--muted)}.public-breakdown strong{font-family:var(--heading-font);font-size:26px;line-height:1.1}
 </style>
 </head>
 <body>
@@ -109,7 +110,7 @@ dialog::backdrop{background:#00121baf}dialog h2{font-size:23px}dialog p{font-siz
 <main class="layout">
 <section aria-labelledby="welcome">
 <h1 id="welcome">Welcome to the OAA Virtual Office!</h1>
-<p class="schedule">July 29 – August 4, 2026 | 8 AM – 12 NN; 1 PM – 5 PM</p>
+<p class="schedule">December 14–19, 2026 | Mon–Fri: 8 AM – 12 NN; 1 PM – 5 PM | Sat: 8 AM – 12 NN</p>
 <p class="intro">Hi, scholars! Kindly wait to be addressed.</p>
 <p class="raise-hand"><span aria-hidden="true">✋</span><strong>Please raise your hand once you enter the meeting room to be added to the queue.</strong></p>
 <div class="instructions">
@@ -153,7 +154,14 @@ dialog::backdrop{background:#00121baf}dialog h2{font-size:23px}dialog p{font-siz
 </section>
 <section class="queue" aria-labelledby="queue-title">
 <div class="queue-heading"><div><div class="eyebrow">Virtual Office</div><h2 id="queue-title">Live Queue</h2></div><div id="status" class="status closed"><span class="dot"></span><span id="status-text">Private</span></div></div>
-<div id="locked" class="locked" role="status">The live queue is not available from this link.</div>
+<div id="locked" class="locked" role="status">Connecting to the live queue…</div>
+<div id="public-dashboard" hidden>
+<div aria-live="polite" aria-atomic="true" class="serving public-total"><div class="eyebrow">Scholars in the waiting queue</div><div id="public-total" class="public-number">—</div><div id="public-subtitle" class="public-subtitle">Waiting to be accommodated</div></div>
+<div id="public-breakdown" class="public-breakdown"><div><span>Main Room</span><strong id="public-main">—</strong></div><div><span>Breakout Room</span><strong id="public-br">—</strong></div></div>
+<p id="public-warning" class="locked" role="status" hidden></p>
+<div class="queue-footer"><span id="public-sync" class="sync" role="status">Connecting…</span><button class="small-btn" id="public-refresh" type="button">↻ Refresh</button></div>
+<p class="tip">Please raise your hand in Google Meet to be added to the queue. The waiting count updates automatically.</p>
+</div>
 <div id="dashboard" hidden>
 <label class="session-select">Registration session<select id="session"><option value="">Current AM / PM session</option></select></label>
 <div id="session-label" class="eyebrow" style="margin-bottom:12px"></div>
@@ -173,6 +181,7 @@ dialog::backdrop{background:#00121baf}dialog h2{font-size:23px}dialog p{font-siz
 const $ = id => document.getElementById(id);
 const token = new URLSearchParams(location.hash.slice(1)).get('volunteer') || '';
 const demo = new URLSearchParams(location.search).get('demo') === '1';
+const publicView = !token && !demo;
 let requestId=0, active=false, loading=false, lastSessionRequest=null, lastSyncTime=null;
 const label = p => p ? p.number+' — '+p.name : '—';
 function display(data){
@@ -213,9 +222,36 @@ function showTransientError(message, requested){
   $('status').className='status break';$('status-text').textContent='Reconnecting';
   $('sync').textContent=sameSession?(lastSyncTime||'Last known data'):'Not synchronized';
 }
+let publicLoading=false, publicHasData=false;
+function publicCount(value){return Number.isSafeInteger(value)&&value>=0?String(value):'—';}
+async function refreshPublic(){
+  if(publicLoading)return;
+  publicLoading=true;
+  try{
+    const res=await fetch('/api/queue',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({public:true}),cache:'no-store'});
+    const data=await res.json();
+    if(!res.ok)throw new Error('The live waiting count is temporarily unavailable.');
+    const sessionActive=data.sessionActive===true;
+    $('public-total').textContent=sessionActive?publicCount(data.waiting):'—';
+    $('public-main').textContent=sessionActive?publicCount(data.mainWaiting):'—';
+    $('public-br').textContent=sessionActive?publicCount(data.breakoutWaiting):'—';
+    $('public-subtitle').textContent=sessionActive?'Waiting to be accommodated':'No active AM / PM session';
+    $('public-breakdown').hidden=!sessionActive;
+    $('public-warning').hidden=true;$('locked').hidden=true;$('dashboard').hidden=true;$('public-dashboard').hidden=false;
+    $('status').className=sessionActive?'status':'status closed';$('status-text').textContent=sessionActive?'Connected':'No active session';
+    $('public-sync').textContent='Synced '+new Date(data.updatedAt).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:'Asia/Manila'});
+    publicHasData=true;
+  }catch{
+    $('dashboard').hidden=true;$('locked').hidden=true;$('public-dashboard').hidden=false;
+    $('public-warning').hidden=false;
+    $('public-warning').textContent=publicHasData?'Connection interrupted. Showing the last known count, not the live count. Retrying automatically…':'The waiting count is unavailable. Retrying automatically…';
+    $('status').className='status break';$('status-text').textContent='Reconnecting';
+    if(!publicHasData)$('public-sync').textContent='Not synchronized';
+  }finally{publicLoading=false;}
+}
 async function refresh(){
   if(demo){display({sessions:[{id:'1',label:'DEMO - AM'}],session:'DEMO - AM',serving:[{number:'003',name:'Juan Dela Cruz'}],main:[{number:'004',name:'Maria Santos'},{number:'006',name:'Alex Garcia'}],breakout:[{number:'005',name:'Gabby Cruz'}]});return;}
-  if(!token){hideQueue('The live queue is not available from this link.');return;}
+  if(publicView){return refreshPublic();}
   if(loading)return;
   loading=true;const id=++requestId, requested=$('session').value;
   try{
@@ -231,7 +267,7 @@ async function refresh(){
   }catch(err){if(id===requestId)showTransientError(err.message||'Connection interrupted.',requested);}
   finally{loading=false;}
 }
-$('refresh').addEventListener('click',refresh);$('session').addEventListener('change',refresh);
-refresh();if(token&&!demo)setInterval(refresh,10000);
+$('refresh').addEventListener('click',refresh);$('session').addEventListener('change',refresh);$('public-refresh').addEventListener('click',refreshPublic);
+refresh();if(!demo)setInterval(refresh,publicView?15000:10000);
 </script>
 </body></html>

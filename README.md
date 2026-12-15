@@ -70,8 +70,7 @@ https://schoreg.vercel.app/page.html#volunteer=SECOND_SECRET
 ```
 
 Replace SECOND_SECRET with the second generated value. Volunteers opening this
-link see queue data without typing a password. The regular page.html URL and
-unauthorized server requests cannot retrieve names. Anyone who obtains the full
+link see queue data without typing a password. The regular page.html URL shows only aggregate main-room and breakout-room waiting counts for the current AM/PM session, refreshed every 15 seconds. It cannot retrieve names, queue numbers, or historical sessions. Unauthorized private requests are rejected. Anyone who obtains the full
 volunteer link can see active names, so share it only within the authorized team.
 Do not screen-share the private dashboard to unauthorized people. Rotate the
 volunteer token in Vercel and redeploy if access needs to be revoked.
@@ -80,7 +79,7 @@ volunteer token in Vercel and redeploy if access needs to be revoked.
 
 - Local static design preview: open `page.html?demo=1` using Live Server or
   `npx serve .` (demo shows fictional data only).
-- Open the ordinary deployed URL and confirm the locked notice.
+- Open the ordinary deployed URL and confirm the aggregate waiting count appears with no names or individual queue numbers.
 - Open the private link and choose a session with test entries.
 - Change one test entry from Waiting Main Room to Now Serving; wait up to
   approximately 10 seconds and confirm the next entry shifts.
@@ -90,8 +89,7 @@ volunteer token in Vercel and redeploy if access needs to be revoked.
 
 The screenshots saved locally may contain personal information and are excluded
 from Git and Vercel via ignore rules. Do not force-add them or upload them.
-The old schedule on the left is from the supplied OAA reference; update it before
-the next registration period. The separate form links were not provided, so the
+The displayed schedule is December 14–19, 2026, with regular weekday hours and a Saturday morning session ending at noon. Update it before the next registration period. The separate form links were not provided, so the
 OAA Scholars Hub remains the verified direct link.
 
 No production Apps Script deployment or environment variables have been set from
