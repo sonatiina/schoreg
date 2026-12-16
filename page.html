@@ -158,6 +158,15 @@ dialog::backdrop{background:#00121baf}dialog h2{font-size:23px}dialog p{font-siz
 <div id="public-dashboard" hidden>
 <div aria-live="polite" aria-atomic="true" class="serving public-total"><div class="eyebrow">Scholars in the waiting queue</div><div id="public-total" class="public-number">—</div><div id="public-subtitle" class="public-subtitle">Waiting to be accommodated</div></div>
 <div id="public-breakdown" class="public-breakdown"><div><span>Main Room</span><strong id="public-main">—</strong></div><div><span>Breakout Room</span><strong id="public-br">—</strong></div></div>
+<section id="public-officers" class="waiting-section" aria-labelledby="public-officer-heading" hidden>
+  <div class="wait-head"><h3 id="public-officer-heading">Breakout Room by scholarship officer</h3></div>
+  <div class="public-breakdown">
+    <div><span>Ate Tin</span><strong id="public-officer-tin">—</strong></div>
+    <div><span>Ate Michelle</span><strong id="public-officer-michelle">—</strong></div>
+    <div><span>Kuya LA</span><strong id="public-officer-la">—</strong></div>
+    <div><span>Ate Raine</span><strong id="public-officer-raine">—</strong></div>
+  </div>
+</section>
 <p id="public-warning" class="locked" role="status" hidden></p>
 <div class="queue-footer"><span id="public-sync" class="sync" role="status">Connecting…</span><button class="small-btn" id="public-refresh" type="button">↻ Refresh</button></div>
 <p class="tip">Please raise your hand in Google Meet to be added to the queue. The waiting count updates automatically.</p>
@@ -170,6 +179,15 @@ dialog::backdrop{background:#00121baf}dialog h2{font-size:23px}dialog p{font-siz
 <div aria-live="polite" class="next"><span class="eyebrow">Up next · Main Room</span><strong id="next">—</strong></div>
 <div class="waiting-section"><div class="wait-head"><h3>Main Room</h3><span id="main-count" class="count">0 waiting</span></div><ol id="main-list" class="queue-list"></ol><p id="main-empty" class="empty">No scholars waiting in the main room.</p></div>
 <div class="waiting-section"><div class="wait-head"><h3>Breakout Room</h3><span id="br-count" class="count">0 waiting</span></div><ol id="br-list" class="queue-list"></ol><p id="br-empty" class="empty">No scholars waiting in breakout rooms.</p></div>
+<section id="volunteer-officers" class="waiting-section" aria-labelledby="volunteer-officer-heading" hidden>
+  <div class="wait-head"><h3 id="volunteer-officer-heading">Breakout Room by scholarship officer</h3></div>
+  <div class="public-breakdown">
+    <div><span>Ate Tin</span><strong id="volunteer-officer-tin">—</strong></div>
+    <div><span>Ate Michelle</span><strong id="volunteer-officer-michelle">—</strong></div>
+    <div><span>Kuya LA</span><strong id="volunteer-officer-la">—</strong></div>
+    <div><span>Ate Raine</span><strong id="volunteer-officer-raine">—</strong></div>
+  </div>
+</section>
 <div class="queue-footer"><span id="sync" class="sync" role="status">Connecting…</span><button class="small-btn" id="refresh" type="button">↻ Refresh</button></div>
 <p class="tip">Please wait for your name and queue number to be called. The queue updates automatically.</p>
 </div></section>
@@ -200,12 +218,14 @@ function display(data){
   const options=[new Option('Current AM / PM session',''),...(data.sessions||[]).map(s=>new Option(s.label,s.id))];
   select.replaceChildren(...options);select.value=options.some(o=>o.value===previous)?previous:'';
   $('session-label').textContent=data.session||'No matching current session. Select your session above.';
+  displayOfficerCounts('volunteer', data.session ? data.breakoutByOfficer : null);
   $('locked').hidden=true;$('dashboard').hidden=false;$('connection-warning').hidden=true;$('status').className='status';
   $('status-text').textContent=demo?'Demo':'Connected';
   lastSyncTime=demo?'Fictional sample data':'Synced '+new Date(data.updatedAt).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:'Asia/Manila'});
   $('sync').textContent=lastSyncTime;
 }
 function clearQueueEntries(){
+  displayOfficerCounts('volunteer', null);
   $('now').textContent='—';$('next').textContent='—';$('main-list').replaceChildren();$('br-list').replaceChildren();
   for(const prefix of ['main','br']){$(prefix+'-count').textContent='—';$(prefix+'-empty').hidden=true;}
 }
@@ -224,6 +244,12 @@ function showTransientError(message, requested){
 }
 let publicLoading=false, publicHasData=false;
 function publicCount(value){return Number.isSafeInteger(value)&&value>=0?String(value):'—';}
+function displayOfficerCounts(view, counts){
+  $(view+'-officers').hidden = !counts;
+  for (const officer of ['tin', 'michelle', 'la', 'raine']) {
+    $(view+'-officer-'+officer).textContent = publicCount(counts?.[officer]);
+  }
+}
 async function refreshPublic(){
   if(publicLoading)return;
   publicLoading=true;
@@ -237,6 +263,7 @@ async function refreshPublic(){
     $('public-br').textContent=sessionActive?publicCount(data.breakoutWaiting):'—';
     $('public-subtitle').textContent=sessionActive?'Waiting to be accommodated':'No active AM / PM session';
     $('public-breakdown').hidden=!sessionActive;
+    displayOfficerCounts('public', sessionActive ? data.breakoutByOfficer : null);
     $('public-warning').hidden=true;$('locked').hidden=true;$('dashboard').hidden=true;$('public-dashboard').hidden=false;
     $('status').className=sessionActive?'status':'status closed';$('status-text').textContent=sessionActive?'Connected':'No active session';
     $('public-sync').textContent='Synced '+new Date(data.updatedAt).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:'Asia/Manila'});
@@ -250,7 +277,7 @@ async function refreshPublic(){
   }finally{publicLoading=false;}
 }
 async function refresh(){
-  if(demo){display({sessions:[{id:'1',label:'DEMO - AM'}],session:'DEMO - AM',serving:[{number:'003',name:'Juan Dela Cruz'}],main:[{number:'004',name:'Maria Santos'},{number:'006',name:'Alex Garcia'}],breakout:[{number:'005',name:'Gabby Cruz'}]});return;}
+  if(demo){display({sessions:[{id:'1',label:'DEMO - AM'}],session:'DEMO - AM',serving:[{number:'003',name:'Juan Dela Cruz'}],main:[{number:'004',name:'Maria Santos'},{number:'006',name:'Alex Garcia'}],breakout:[{number:'005',name:'Gabby Cruz'}],breakoutByOfficer:{tin:1,michelle:0,la:0,raine:0}});return;}
   if(publicView){return refreshPublic();}
   if(loading)return;
   loading=true;const id=++requestId, requested=$('session').value;

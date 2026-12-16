@@ -38,14 +38,18 @@ export default {
       try { data=await upstream.json(); }
       catch { return reply({error:'Google Apps Script returned a non-JSON response. Check its deployment access.'},502); }
       if(!data.ok) return reply({error:'Google Sheet connection failed. Check the Apps Script settings.'},502);
+      const breakout = Array.isArray(data.breakout) ? data.breakout.length : 0;
+      const officerKeys = ['tin', 'michelle', 'la', 'raine'];
+      const officerEntries = officerKeys.map(key => [key, data.breakoutByOfficer?.[key]]);
+      const validCounts = officerEntries.every(([, count]) => Number.isSafeInteger(count) && count >= 0 && count <= breakout);
+      const breakoutByOfficer = validCounts ? Object.fromEntries(officerEntries) : null;
       if(publicView) {
         const main=Array.isArray(data.main)?data.main.length:0;
-        const breakout=Array.isArray(data.breakout)?data.breakout.length:0;
         // Deliberately return only aggregate counts — no rows, names, queue
         // numbers or historical sessions are sent to public browsers.
-        return reply({waiting:main+breakout,mainWaiting:main,breakoutWaiting:breakout,sessionActive:!!data.session,updatedAt:data.updatedAt});
+        return reply({waiting:main+breakout,mainWaiting:main,breakoutWaiting:breakout,breakoutByOfficer,sessionActive:!!data.session,updatedAt:data.updatedAt});
       }
-      return reply({sessions:data.sessions,session:data.session,serving:data.serving,main:data.main,breakout:data.breakout,updatedAt:data.updatedAt});
+      return reply({sessions:data.sessions,session:data.session,serving:data.serving,main:data.main,breakout:data.breakout,breakoutByOfficer,updatedAt:data.updatedAt});
     } catch (err) {
       if (err?.name==='TimeoutError'||err?.name==='AbortError') return reply({error:'Google Sheets timed out while refreshing. Will retry.'},504);
       return reply({error:'Could not reach Google Apps Script. Will retry.'},502);
